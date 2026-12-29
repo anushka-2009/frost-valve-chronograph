@@ -513,7 +513,8 @@
     }
 
     for (let i = 0; i < 3; i++) {
-      if (levelIdx === 0 && i !== 1) continue; // Level 1 features one chronograph array
+      if (levelIdx === 0 && i !== 1) continue; // Level 1: one chronograph array
+      if (levelIdx === 2 && i === 1) continue; // Level 3: two chronograph arrays
       const mx = 150 + i * 300;
       const cy = H - 103;
 
@@ -587,6 +588,16 @@
         ctx.moveTo(mx, cy);
         ctx.lineTo(mx + Math.cos(splitAng) * 12, cy + Math.sin(splitAng) * 12);
         ctx.stroke();
+
+        // Level 3+: Second divided lap hand for multiple lap hand divisions
+        if (levelIdx >= 2) {
+          const splitAng2 = lapPathAngle * 1.5 + i * 1.6;
+          ctx.strokeStyle = "#fb7185";
+          ctx.beginPath();
+          ctx.moveTo(mx, cy);
+          ctx.lineTo(mx + Math.cos(splitAng2) * 10, cy + Math.sin(splitAng2) * 10);
+          ctx.stroke();
+        }
       }
     }
 
@@ -698,10 +709,11 @@
     }
 
     // Master Beat & Timing-Based Relay Synchronization
+    const beatInterval = levelIdx >= 2 ? 1.0 : 1.2;
     masterBeatTimer += dt;
     if (syncBannerTimer > 0) syncBannerTimer -= dt;
-    if (masterBeatTimer >= 1.2) {
-      masterBeatTimer -= 1.2;
+    if (masterBeatTimer >= beatInterval) {
+      masterBeatTimer -= beatInterval;
       if (lapSplitActive) {
         const diff = Math.abs(Math.atan2(Math.sin(lapPathAngle + Math.PI / 2), Math.cos(lapPathAngle + Math.PI / 2)));
         if (diff < 0.5) {
