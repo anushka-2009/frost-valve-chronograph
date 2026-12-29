@@ -208,6 +208,9 @@
   let lapSplitActive = false;
   let lapPathAngle = 0;
   let relayFlash = [0, 0, 0];
+  let masterBeatTimer = 0;
+  let syncStreak = 0;
+  let syncBannerTimer = 0;
   let frostValveTimer = 0;
   let supplyUnits = [];
   let supplySpawnTimer = 0;
@@ -471,14 +474,22 @@
     }
 
     // 3. Animated Frost Valve Chronograph Arrays
-    // Synchronized Relay Conduit linking all 3 stations
-    const relayPulse = 0.35 + 0.35 * Math.sin(vaultTime * 4);
+    // Synchronized Relay Conduit + Master Beat Pulse
+    const beatPhase = masterBeatTimer / 1.2;
+    const relayPulse = 0.35 + 0.45 * Math.max(0, 1 - beatPhase * 2);
     ctx.strokeStyle = `rgba(56, 189, 248, ${relayPulse})`;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(150, H - 103);
     ctx.lineTo(750, H - 103);
     ctx.stroke();
+
+    if (syncBannerTimer > 0) {
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`RELAY SYNC x${syncStreak}!`, W / 2, H - 150);
+    }
 
     for (let i = 0; i < 3; i++) {
       const mx = 150 + i * 300;
@@ -628,6 +639,26 @@
     }
     for (let i = 0; i < 3; i++) {
       if (relayFlash[i] > 0) relayFlash[i] -= dt;
+    }
+
+    // Master Beat & Timing-Based Relay Synchronization
+    masterBeatTimer += dt;
+    if (syncBannerTimer > 0) syncBannerTimer -= dt;
+    if (masterBeatTimer >= 1.2) {
+      masterBeatTimer -= 1.2;
+      if (lapSplitActive) {
+        const diff = Math.abs(Math.atan2(Math.sin(lapPathAngle + Math.PI / 2), Math.cos(lapPathAngle + Math.PI / 2)));
+        if (diff < 0.5) {
+          syncStreak += 1;
+          syncBannerTimer = 1.1;
+          score += 150 * syncStreak;
+          sfx.powerup();
+          spawnParticles(W / 2, H - 103, "#fbbf24", 14);
+          updateHUD();
+        } else {
+          syncStreak = 0;
+        }
+      }
     }
 
     // Auto-generate & route supply units through frozen pipes
