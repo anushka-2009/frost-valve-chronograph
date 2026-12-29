@@ -205,7 +205,9 @@
   let boss = null;
   let vaultTime = 0;
   let chronoOffset = 0;
-  let lapSplitAngle = null;
+  let lapSplitActive = false;
+  let lapPathAngle = 0;
+  let relayFlash = [0, 0, 0];
   let frostValveTimer = 0;
   let supplyUnits = [];
   let supplySpawnTimer = 0;
@@ -521,8 +523,8 @@
       }
 
       // Chronograph Station Dial + Timing Indicators
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = relayFlash[i] > 0 ? "#fbbf24" : "#38bdf8";
+      ctx.lineWidth = relayFlash[i] > 0 ? 2.5 : 1.5;
       ctx.beginPath();
       ctx.arc(mx, cy, 16, 0, Math.PI * 2);
       ctx.stroke();
@@ -535,7 +537,7 @@
       ctx.arc(mx, cy, 20, -Math.PI / 2, -Math.PI / 2 + timingProg);
       ctx.stroke();
 
-      // Rotating Main Hand
+      // Rotating Main Hand (Primary Timing Path)
       const handAng = vaultTime * 1.8 + chronoOffset + i;
       ctx.strokeStyle = "#a5f3fc";
       ctx.lineWidth = 1.8;
@@ -544,12 +546,13 @@
       ctx.lineTo(mx + Math.cos(handAng) * 12, cy + Math.sin(handAng) * 12);
       ctx.stroke();
 
-      // Split Lap Hand (when active)
-      if (lapSplitAngle !== null) {
+      // Split-Driven Lap Hand (Separate Rotating Timing Path)
+      if (lapSplitActive) {
+        const splitAng = lapPathAngle + i * 1.05;
         ctx.strokeStyle = "#fbbf24";
         ctx.beginPath();
         ctx.moveTo(mx, cy);
-        ctx.lineTo(mx + Math.cos(lapSplitAngle + i) * 12, cy + Math.sin(lapSplitAngle + i) * 12);
+        ctx.lineTo(mx + Math.cos(splitAng) * 12, cy + Math.sin(splitAng) * 12);
         ctx.stroke();
       }
     }
@@ -609,6 +612,23 @@
     if (frostValveTimer > 0) frostValveTimer -= dt;
     if (keys["KeyQ"]) chronoOffset -= 2.4 * dt;
     if (keys["KeyE"]) chronoOffset += 2.4 * dt;
+
+    // Split-driven chronograph timing paths & staggered relay activations
+    if (lapSplitActive) {
+      const prevLap = lapPathAngle;
+      lapPathAngle += dt * 2.75;
+      for (let i = 0; i < 3; i++) {
+        const a0 = (prevLap + i * 1.05) % (Math.PI * 2);
+        const a1 = (lapPathAngle + i * 1.05) % (Math.PI * 2);
+        if (a1 < a0) {
+          relayFlash[i] = 0.35;
+          spawnParticles(150 + i * 300, H - 103, "#fbbf24", 6);
+        }
+      }
+    }
+    for (let i = 0; i < 3; i++) {
+      if (relayFlash[i] > 0) relayFlash[i] -= dt;
+    }
 
     // Auto-generate & route supply units through frozen pipes
     supplySpawnTimer -= dt * supplyThroughput;
@@ -988,8 +1008,9 @@
   }
 
   function splitLapHand() {
-    lapSplitAngle = lapSplitAngle === null ? vaultTime * 1.8 + chronoOffset : null;
-    playTone(880, 0.06, "sine", 0.07);
+    lapSplitActive = !lapSplitActive;
+    if (lapSplitActive) lapPathAngle = vaultTime * 1.8 + chronoOffset;
+    playTone(lapSplitActive ? 880 : 520, 0.07, "sine", 0.07);
   }
 
   function activateFrostValve() {
