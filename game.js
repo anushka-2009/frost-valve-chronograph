@@ -203,6 +203,7 @@
   let particles = [];
   let stars = [];
   let boss = null;
+  let vaultTime = 0;
 
   function initStars() {
     stars = Array.from({ length: 75 }, () => ({
@@ -424,7 +425,86 @@
     }
   }
 
+  function drawCryoVault() {
+    // 1. Icy Floor (bottom deck with perspective grid & sheen)
+    const floorGrad = ctx.createLinearGradient(0, H - 72, 0, H);
+    floorGrad.addColorStop(0, "rgba(14, 116, 144, 0.18)");
+    floorGrad.addColorStop(1, "rgba(56, 189, 248, 0.32)");
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, H - 72, W, 72);
+
+    ctx.strokeStyle = "rgba(165, 243, 252, 0.18)";
+    ctx.lineWidth = 1;
+    const scroll = (vaultTime * 40) % 60;
+    for (let x = -scroll; x < W + 60; x += 60) {
+      ctx.beginPath();
+      ctx.moveTo(x, H - 72);
+      ctx.lineTo(x - 36, H);
+      ctx.stroke();
+    }
+
+    // 2. Supply Pipes (overhead cryo conduits)
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, 34, W, 12);
+    ctx.fillRect(0, 52, W, 8);
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+    ctx.beginPath();
+    ctx.moveTo(0, 40);
+    ctx.lineTo(W, 40);
+    ctx.stroke();
+
+    // Pulsing coolant nodes on supply pipes
+    for (let x = 80; x < W; x += 180) {
+      const pulse = 0.4 + 0.4 * Math.sin(vaultTime * 3 + x);
+      ctx.fillStyle = `rgba(165, 243, 252, ${pulse})`;
+      ctx.fillRect(x, 32, 16, 16);
+    }
+
+    // 3. Frost-Covered Machinery & Chronograph Stations
+    for (let i = 0; i < 3; i++) {
+      const mx = 150 + i * 300;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+      ctx.fillRect(mx - 28, H - 134, 56, 62);
+      ctx.strokeRect(mx - 28, H - 134, 56, 62);
+      ctx.fillStyle = "rgba(224, 242, 254, 0.45)";
+      ctx.fillRect(mx - 30, H - 138, 60, 7);
+
+      // Chronograph Station Dial
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(mx, H - 103, 15, 0, Math.PI * 2);
+      ctx.stroke();
+      const handAng = vaultTime * 1.8 + i;
+      ctx.beginPath();
+      ctx.moveTo(mx, H - 103);
+      ctx.lineTo(mx + Math.cos(handAng) * 11, H - 103 + Math.sin(handAng) * 11);
+      ctx.stroke();
+    }
+
+    // 4. Output Chutes (recessed along upper vault wall)
+    for (let x = 220; x < W; x += 340) {
+      ctx.fillStyle = "#020617";
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(x, 60, 44, 22);
+      ctx.strokeRect(x, 60, 44, 22);
+      ctx.fillStyle = "rgba(165, 243, 252, 0.2)";
+      ctx.fillRect(x + 6, 82, 32, 10);
+    }
+
+    // 5. Frozen Walls (top & bottom armored bulkheads with frost rim)
+    ctx.fillStyle = "#0b1324";
+    ctx.fillRect(0, 0, W, 24);
+    ctx.fillRect(0, H - 18, W, 18);
+    ctx.fillStyle = "rgba(165, 243, 252, 0.55)";
+    ctx.fillRect(0, 22, W, 3);
+    ctx.fillRect(0, H - 20, W, 3);
+  }
+
   function update(dt) {
+    vaultTime += dt;
     // Background stars always drift
     for (const s of stars) {
       s.x -= s.speed * dt;
@@ -660,6 +740,9 @@
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    // Futuristic Cryogenic Storage Vault Environment
+    drawCryoVault();
 
     // Obstacles
     for (const ob of obstacles) {
