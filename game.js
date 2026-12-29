@@ -45,7 +45,7 @@
   const btnSetSound = document.getElementById("btn-set-sound");
   const btnSetDiff = document.getElementById("btn-set-diff");
   const btnExit = document.getElementById("btn-exit");
-  const levelCards = document.querySelectorAll(".lvl-card");
+  const levelCardsContainer = document.getElementById("level-cards");
 
   // Procedural Web Audio SFX & Ambient Music
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -127,55 +127,130 @@
     {
       num: 1,
       name: "CRYO-GATE",
-      subtitle: "Clear the outer frost drones",
+      difficulty: "EASY",
+      subtitle: "Single chronograph array, stable frost, unlimited practice",
       targetKills: 12,
       spawnInterval: 1.15,
       enemyTypes: ["drone"],
       obstacles: 0,
       bgTint: "#050d1a",
+      accent: "#38bdf8",
     },
     {
       num: 2,
       name: "THERMAL DRIFT",
-      subtitle: "Weaving strikers inbound",
+      difficulty: "MEDIUM",
+      subtitle: "3 stations, faster supply, 90s countdown timer",
       targetKills: 16,
       spawnInterval: 0.95,
       enemyTypes: ["drone", "striker"],
       obstacles: 2,
       bgTint: "#071124",
+      accent: "#a855f7",
     },
     {
       num: 3,
       name: "VALVE LABYRINTH",
-      subtitle: "Armored sentinels & icebergs",
+      difficulty: "HARD",
+      subtitle: "2 arrays, dual lap divisions, 1.0s relay beat",
       targetKills: 18,
       spawnInterval: 0.9,
       enemyTypes: ["drone", "striker", "sentinel"],
       obstacles: 4,
       bgTint: "#081428",
+      accent: "#f59e0b",
     },
     {
       num: 4,
       name: "CHRONOS SURGE",
-      subtitle: "Homing seekers & rapid interceptors",
+      difficulty: "EXPERT",
+      subtitle: "Unstable icy floors, frost fractures, 60s timer",
       targetKills: 22,
       spawnInterval: 0.78,
       enemyTypes: ["striker", "sentinel", "seeker"],
       obstacles: 3,
       bgTint: "#0d1026",
+      accent: "#f43f5e",
     },
     {
       num: 5,
       name: "THE FROST SOVEREIGN",
-      subtitle: "Destroy the sector core boss",
+      difficulty: "BOSS",
+      subtitle: "Interconnected arrays, 0.65s rapid sync & boss",
       targetKills: 1,
       spawnInterval: 2.2,
       enemyTypes: ["drone", "seeker"],
       obstacles: 0,
       boss: true,
       bgTint: "#140b24",
+      accent: "#a5f3fc",
     },
   ];
+
+  // Per-Level Progress (Unlocked, Highest Score, Earned Stars)
+  const PROGRESS_KEY = "frost_valve_level_progress";
+  const defaultProgress = LEVELS.map((_, i) => ({
+    unlocked: i === 0,
+    best: 0,
+    stars: 0,
+  }));
+  let levelProgress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "null") || defaultProgress;
+
+  function saveLevelProgress() {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(levelProgress));
+  }
+
+  function recordLevelResult(idx, lvlScore) {
+    const p = levelProgress[idx];
+    if (lvlScore > p.best) p.best = lvlScore;
+    const earned = lvlScore >= 2500 ? 3 : lvlScore >= 1200 ? 2 : 1;
+    if (earned > p.stars) p.stars = earned;
+    if (idx + 1 < LEVELS.length) levelProgress[idx + 1].unlocked = true;
+    saveLevelProgress();
+  }
+
+  function makePreviewSVG(cfg) {
+    return `data:image/svg+xml;utf8,${encodeURIComponent(
+      `<svg xmlns='http://www.w3.org/2000/svg' width='64' height='44' viewBox='0 0 64 44'>
+        <rect width='64' height='44' fill='${cfg.bgTint}'/>
+        <line x1='0' y1='8' x2='64' y2='8' stroke='${cfg.accent}' stroke-width='2' stroke-opacity='0.6'/>
+        <circle cx='32' cy='24' r='10' fill='none' stroke='${cfg.accent}' stroke-width='2'/>
+        <line x1='32' y1='24' x2='38' y2='17' stroke='#fbbf24' stroke-width='2'/>
+      </svg>`
+    )}`;
+  }
+
+  function renderLevelCards() {
+    levelCardsContainer.innerHTML = "";
+    LEVELS.forEach((cfg, idx) => {
+      const prog = levelProgress[idx] || { unlocked: idx === 0, best: 0, stars: 0 };
+      const card = document.createElement("button");
+      card.className = "lvl-card" + (cfg.num === selectedStartLevel ? " selected" : "") + (prog.unlocked ? "" : " locked");
+      card.disabled = !prog.unlocked;
+      const starsStr = "★".repeat(prog.stars) + "☆".repeat(3 - prog.stars);
+      card.innerHTML = `
+        <img class="lvl-thumb" src="${makePreviewSVG(cfg)}" alt="Level ${cfg.num} preview" />
+        <div class="lvl-info">
+          <div class="lvl-head">
+            <strong>${cfg.num}. ${cfg.name}</strong>
+            <span class="diff-badge">${cfg.difficulty}</span>
+          </div>
+          <span class="lvl-desc">${cfg.subtitle}</span>
+        </div>
+        <div class="lvl-meta">
+          <span class="lvl-stars">${prog.unlocked ? starsStr : "🔒 LOCKED"}</span>
+          <span class="lvl-best">BEST: ${prog.best}</span>
+        </div>
+      `;
+      if (prog.unlocked) {
+        card.addEventListener("click", () => {
+          selectedStartLevel = cfg.num;
+          renderLevelCards();
+        });
+      }
+      levelCardsContainer.appendChild(card);
+    });
+  }
 
   // Game State
   const BEST_KEY = "frost_valve_best_score";
@@ -918,6 +993,7 @@
             sfx.explode();
             spawnParticles(boss.x, boss.y, "#38bdf8", 40);
             boss = null;
+            recordLevelResult(levelIdx, score);
             endGame(true);
             return;
           }
@@ -970,6 +1046,7 @@
 
     // Level Progression (Levels 1-4)
     if (!cfg.boss && levelKills >= cfg.targetKills) {
+      recordLevelResult(levelIdx, score);
       sfx.levelUp();
       setupLevel(levelIdx + 1);
     }
@@ -1238,7 +1315,10 @@
   btnResume.addEventListener("click", togglePause);
   btnRetry.addEventListener("click", startGame);
 
-  btnOpenLevels.addEventListener("click", () => showMenuPanel(menuLevels));
+  btnOpenLevels.addEventListener("click", () => {
+    renderLevelCards();
+    showMenuPanel(menuLevels);
+  });
   btnOpenInstructions.addEventListener("click", () => showMenuPanel(menuInstructions));
   btnOpenSettings.addEventListener("click", () => showMenuPanel(menuSettings));
   btnExit.addEventListener("click", () => {
