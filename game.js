@@ -216,7 +216,7 @@
   let supplySpawnTimer = 0;
   let supplyThroughput = 1.0; // 0.5x to 2.5x
   let chuteCounts = [0, 0];
-  let nextChute = 0;
+  let chuteBias = 0.5; // 0.1 to 0.9 toward C1
 
   function initStars() {
     stars = Array.from({ length: 75 }, () => ({
@@ -592,11 +592,17 @@
       ctx.fill();
     }
 
-    // Throughput indicator on pipe
-    ctx.fillStyle = "rgba(165, 243, 252, 0.75)";
+    // Throughput & Dual-Output Distribution indicator on pipe
+    const c1Pct = Math.round(chuteBias * 100);
+    const balanced = Math.abs(chuteCounts[0] - chuteCounts[1]) <= 2;
+    ctx.fillStyle = balanced ? "#22c55e" : "rgba(165, 243, 252, 0.75)";
     ctx.font = "bold 10px sans-serif";
     ctx.textAlign = "right";
-    ctx.fillText(`PIPE THROUGHPUT: ${supplyThroughput.toFixed(1)}x ([ / ])`, W - 16, 44);
+    ctx.fillText(
+      `SPLIT ${c1Pct}/${100 - c1Pct} (1/2)  •  THROUGHPUT: ${supplyThroughput.toFixed(1)}x ([ / ])`,
+      W - 16,
+      44
+    );
 
     // 5. Frozen Walls (top & bottom armored bulkheads with frost rim)
     ctx.fillStyle = "#0b1324";
@@ -665,8 +671,8 @@
     supplySpawnTimer -= dt * supplyThroughput;
     if (supplySpawnTimer <= 0) {
       supplySpawnTimer = 1.1;
-      supplyUnits.push({ x: 10, y: 40, targetChute: nextChute });
-      nextChute = nextChute === 0 ? 1 : 0;
+      const targetChute = Math.random() < chuteBias ? 0 : 1;
+      supplyUnits.push({ x: 10, y: 40, targetChute });
     }
     const chuteTargets = [244, 584];
     for (let i = supplyUnits.length - 1; i >= 0; i--) {
@@ -674,6 +680,10 @@
       u.x += 140 * supplyThroughput * dt;
       if (u.x >= chuteTargets[u.targetChute]) {
         chuteCounts[u.targetChute] += 1;
+        if (Math.abs(chuteCounts[0] - chuteCounts[1]) <= 2) {
+          score += 50;
+          updateHUD();
+        }
         spawnParticles(u.x, 64, u.targetChute === 0 ? "#38bdf8" : "#fbbf24", 4);
         supplyUnits.splice(i, 1);
       }
@@ -1059,6 +1069,8 @@
     if (e.code === "KeyV" && state === "playing") activateFrostValve();
     if (e.code === "BracketLeft") supplyThroughput = Math.max(0.5, +(supplyThroughput - 0.2).toFixed(1));
     if (e.code === "BracketRight") supplyThroughput = Math.min(2.5, +(supplyThroughput + 0.2).toFixed(1));
+    if (e.code === "Digit1") chuteBias = Math.min(0.9, +(chuteBias + 0.1).toFixed(1));
+    if (e.code === "Digit2") chuteBias = Math.max(0.1, +(chuteBias - 0.1).toFixed(1));
     if ((e.code === "KeyP" || e.code === "Escape") && (state === "playing" || state === "paused")) {
       togglePause();
     }
