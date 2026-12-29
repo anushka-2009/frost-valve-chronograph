@@ -710,7 +710,7 @@
     }
 
     // Master Beat & Timing-Based Relay Synchronization
-    const beatInterval = levelIdx >= 3 ? 0.85 : levelIdx >= 2 ? 1.0 : 1.2;
+    const beatInterval = levelIdx === 4 ? 0.65 : levelIdx >= 3 ? 0.85 : levelIdx >= 2 ? 1.0 : 1.2;
     masterBeatTimer += dt;
     if (syncBannerTimer > 0) syncBannerTimer -= dt;
     if (masterBeatTimer >= beatInterval) {
@@ -1105,6 +1105,11 @@
         ctx.textAlign = "left";
         const timeText = levelTimer > 0 ? `  •  TIME: ${Math.ceil(levelTimer)}s` : "";
         ctx.fillText(`SECTOR PROGRESS: ${levelKills} / ${cfg.targetKills}${timeText}`, 16, H - 16);
+      } else {
+        ctx.fillStyle = "rgba(165, 243, 252, 0.85)";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`FINAL OBJECTIVE: DEFEAT BOSS  •  DELIVERED: ${chuteCounts[0] + chuteCounts[1]}`, 16, H - 16);
       }
       if (bannerTimer > 0) {
         ctx.fillStyle = "rgba(3, 7, 18, 0.65)";
