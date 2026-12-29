@@ -334,6 +334,8 @@
   let powerups = [];
   let particles = [];
   let stars = [];
+  let snow = [];
+  let crystals = [];
   let boss = null;
   let vaultTime = 0;
   let chronoOffset = 0;
@@ -360,6 +362,20 @@
       r: Math.random() * 1.8 + 0.5,
       speed: Math.random() * 45 + 18,
       alpha: Math.random() * 0.6 + 0.25,
+    }));
+    snow = Array.from({ length: 55 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 2.2 + 0.8,
+      vx: -25 - Math.random() * 35,
+      vy: 18 + Math.random() * 28,
+      alpha: Math.random() * 0.5 + 0.2,
+    }));
+    crystals = Array.from({ length: 18 }, () => ({
+      x: Math.random() * W,
+      y: 26 + Math.random() * (H - 52),
+      size: 3 + Math.random() * 4,
+      phase: Math.random() * Math.PI * 2,
     }));
   }
 
@@ -805,10 +821,55 @@
     ctx.fillStyle = "rgba(165, 243, 252, 0.55)";
     ctx.fillRect(0, 22, W, 3);
     ctx.fillRect(0, H - 20, W, 3);
+
+    // 6. Frozen Mist, Sparkling Ice Crystals, & Freezing Effects
+    const mistX = (vaultTime * 22) % W;
+    const mistGrad = ctx.createLinearGradient(0, H - 95, 0, H);
+    mistGrad.addColorStop(0, "rgba(165, 243, 252, 0)");
+    mistGrad.addColorStop(1, "rgba(165, 243, 252, 0.14)");
+    ctx.fillStyle = mistGrad;
+    ctx.fillRect(0, H - 95, W, 95);
+    ctx.fillStyle = "rgba(224, 242, 254, 0.06)";
+    ctx.beginPath();
+    ctx.ellipse(mistX, H - 30, 140, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sparkling Ice Crystals
+    for (const c of crystals) {
+      const sparkle = 0.2 + 0.65 * Math.abs(Math.sin(vaultTime * 2.5 + c.phase));
+      ctx.strokeStyle = `rgba(224, 242, 254, ${sparkle})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(c.x - c.size, c.y);
+      ctx.lineTo(c.x + c.size, c.y);
+      ctx.moveTo(c.x, c.y - c.size);
+      ctx.lineTo(c.x, c.y + c.size);
+      ctx.stroke();
+    }
+
+    // Drifting Snow Particles
+    for (const sn of snow) {
+      ctx.fillStyle = `rgba(224, 242, 254, ${sn.alpha})`;
+      ctx.beginPath();
+      ctx.arc(sn.x, sn.y, sn.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Freezing Frost-Spreading Border Effect (intensifies during Frost Valve surge)
+    const frostAlpha = frostValveTimer > 0 ? 0.28 : 0.08 + 0.04 * Math.sin(vaultTime * 2);
+    ctx.strokeStyle = `rgba(165, 243, 252, ${frostAlpha})`;
+    ctx.lineWidth = frostValveTimer > 0 ? 10 : 4;
+    ctx.strokeRect(2, 2, W - 4, H - 4);
   }
 
   function update(dt) {
     vaultTime += dt;
+    for (const sn of snow) {
+      sn.x += sn.vx * dt;
+      sn.y += sn.vy * dt;
+      if (sn.x < 0) sn.x = W;
+      if (sn.y > H) sn.y = 0;
+    }
     // Background stars always drift
     for (const s of stars) {
       s.x -= s.speed * dt;
