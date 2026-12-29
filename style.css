@@ -574,3 +574,53 @@ kbd {
   from { opacity: 0.65; }
   to { opacity: 1; }
 }
+
+/* Animated CONGRATULATIONS Victory Popup */
+.victory-popup {
+  animation: victoryPop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  border-color: var(--gold) !important;
+  box-shadow: 0 0 40px rgba(251, 191, 36, 0.3);
+}
+
+@keyframes victoryPop {
+  from {
+    opacity: 0;
+    transform: scale(0.86) translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.end-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+  text-align: left;
+  font-size: 12px;
+}
+
+.end-stats.hidden {
+  display: none;
+}
+
+.end-stat-box {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+
+.end-stat-label {
+  display: block;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+.end-stat-val {
+  font-weight: 800;
+  color: var(--ice);
+}

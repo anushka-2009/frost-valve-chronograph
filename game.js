@@ -25,9 +25,11 @@
   const overlayStart = document.getElementById("overlay-start");
   const overlayPause = document.getElementById("overlay-pause");
   const overlayEnd = document.getElementById("overlay-end");
+  const endPanel = document.getElementById("end-panel");
   const endEyebrow = document.getElementById("end-eyebrow");
   const endTitle = document.getElementById("end-title");
   const endSummary = document.getElementById("end-summary");
+  const endStats = document.getElementById("end-stats");
 
   const btnStart = document.getElementById("btn-start");
   const btnResume = document.getElementById("btn-resume");
@@ -518,9 +520,24 @@
       localStorage.setItem(BEST_KEY, String(bestScore));
     }
     updateHUD();
-    endEyebrow.textContent = victory ? "ALL 5 SECTORS CLEARED" : "MISSION FAILED";
-    endTitle.textContent = victory ? "VICTORY!" : "GAME OVER";
+    endEyebrow.textContent = victory ? "SECTOR CLEARED" : "MISSION FAILED";
+    endTitle.textContent = victory ? "CONGRATULATIONS!" : "GAME OVER";
     endSummary.textContent = `Final Score: ${score}  •  Best: ${bestScore}`;
+    endPanel.classList.toggle("victory-popup", victory);
+    if (victory) {
+      const earned = score >= 2500 ? 3 : score >= 1200 ? 2 : 1;
+      const starsStr = "★".repeat(earned) + "☆".repeat(3 - earned);
+      const c1Pct = Math.round(chuteBias * 100);
+      endStats.innerHTML = `
+        <div class="end-stat-box"><span class="end-stat-label">OBJECTIVES</span><span class="end-stat-val">COMPLETED</span></div>
+        <div class="end-stat-box"><span class="end-stat-label">EARNED STARS</span><span class="end-stat-val" style="color:#fbbf24">${starsStr}</span></div>
+        <div class="end-stat-box"><span class="end-stat-label">SYNCED RELAYS</span><span class="end-stat-val">x${syncStreak}</span></div>
+        <div class="end-stat-box"><span class="end-stat-label">SUPPLY BALANCE</span><span class="end-stat-val">${c1Pct}/${100 - c1Pct} (${chuteCounts[0] + chuteCounts[1]})</span></div>
+      `;
+      endStats.classList.remove("hidden");
+    } else {
+      endStats.classList.add("hidden");
+    }
     btnNextLevel.classList.toggle("hidden", !(victory && levelIdx + 1 < LEVELS.length));
     overlayEnd.classList.add("active");
   }
