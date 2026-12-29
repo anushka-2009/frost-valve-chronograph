@@ -187,25 +187,39 @@
     },
   ];
 
-  // Per-Level Progress (Unlocked, Highest Score, Earned Stars)
+  // Per-Level Progress (Unlocked, Completed, Highest Score, Earned Stars) & Achievements
   const PROGRESS_KEY = "frost_valve_level_progress";
+  const ACHIEVEMENTS_KEY = "frost_valve_achievements";
   const defaultProgress = LEVELS.map((_, i) => ({
     unlocked: i === 0,
+    completed: false,
     best: 0,
     stars: 0,
   }));
   let levelProgress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "null") || defaultProgress;
+  let achievements = JSON.parse(localStorage.getItem(ACHIEVEMENTS_KEY) || "null") || [];
 
   function saveLevelProgress() {
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(levelProgress));
   }
 
+  function unlockAchievement(id) {
+    if (!achievements.includes(id)) {
+      achievements.push(id);
+      localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify(achievements));
+    }
+  }
+
   function recordLevelResult(idx, lvlScore) {
     const p = levelProgress[idx];
+    p.completed = true;
     if (lvlScore > p.best) p.best = lvlScore;
     const earned = lvlScore >= 2500 ? 3 : lvlScore >= 1200 ? 2 : 1;
     if (earned > p.stars) p.stars = earned;
     if (idx + 1 < LEVELS.length) levelProgress[idx + 1].unlocked = true;
+    if (idx === 0) unlockAchievement("FIRST_SECTOR_CLEARED");
+    if (idx === 4) unlockAchievement("FROST_SOVEREIGN_DEFEATED");
+    if (earned === 3) unlockAchievement("THREE_STAR_MASTER");
     saveLevelProgress();
   }
 
@@ -796,6 +810,7 @@
           syncStreak += 1;
           syncBannerTimer = 1.1;
           score += 150 * syncStreak;
+          if (syncStreak >= 3) unlockAchievement("CHRONO_SYNC_STREAK");
           sfx.powerup();
           spawnParticles(W / 2, H - 103, "#fbbf24", 14);
           updateHUD();
