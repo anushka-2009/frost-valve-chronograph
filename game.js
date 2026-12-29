@@ -463,34 +463,88 @@
       ctx.fillRect(x, 32, 16, 16);
     }
 
-    // 3. Frost-Covered Machinery & Chronograph Stations
+    // 3. Animated Frost Valve Chronograph Arrays
+    // Synchronized Relay Conduit linking all 3 stations
+    const relayPulse = 0.35 + 0.35 * Math.sin(vaultTime * 4);
+    ctx.strokeStyle = `rgba(56, 189, 248, ${relayPulse})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(150, H - 103);
+    ctx.lineTo(750, H - 103);
+    ctx.stroke();
+
     for (let i = 0; i < 3; i++) {
       const mx = 150 + i * 300;
-      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+      const cy = H - 103;
+
+      // Mechanical Gears (interlocking rotating toothed gear)
+      ctx.save();
+      ctx.translate(mx - 32, cy + 8);
+      ctx.rotate(vaultTime * (i % 2 === 0 ? 1.2 : -1.2));
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let t = 0; t < 8; t++) {
+        const a = (t * Math.PI) / 4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 11, Math.sin(a) * 11);
+        ctx.lineTo(Math.cos(a) * 16, Math.sin(a) * 16);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Machinery Housing & Frost Cap
+      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.4)";
+      ctx.lineWidth = 1.5;
       ctx.fillRect(mx - 28, H - 134, 56, 62);
       ctx.strokeRect(mx - 28, H - 134, 56, 62);
-      ctx.fillStyle = "rgba(224, 242, 254, 0.45)";
+      ctx.fillStyle = "rgba(224, 242, 254, 0.5)";
       ctx.fillRect(mx - 30, H - 138, 60, 7);
 
-      // Chronograph Station Dial
+      // Glowing Control Panel (right side of housing)
+      ctx.fillStyle = "#020617";
+      ctx.fillRect(mx + 32, H - 126, 22, 46);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.strokeRect(mx + 32, H - 126, 22, 46);
+      for (let b = 0; b < 4; b++) {
+        const active = Math.sin(vaultTime * 5 + b + i) > 0;
+        ctx.fillStyle = active ? "#38bdf8" : "rgba(56, 189, 248, 0.2)";
+        ctx.fillRect(mx + 36, H - 120 + b * 10, 14, 5);
+      }
+
+      // Chronograph Station Dial + Timing Indicators
       ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(mx, H - 103, 15, 0, Math.PI * 2);
+      ctx.arc(mx, cy, 16, 0, Math.PI * 2);
       ctx.stroke();
-      const handAng = vaultTime * 1.8 + chronoOffset + i;
+
+      // Timing Indicator Arc
+      const timingProg = ((vaultTime * 0.6 + i * 0.33) % 1) * Math.PI * 2;
+      ctx.strokeStyle = frostValveTimer > 0 ? "#a5f3fc" : "#fbbf24";
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(mx, H - 103);
-      ctx.lineTo(mx + Math.cos(handAng) * 11, H - 103 + Math.sin(handAng) * 11);
+      ctx.arc(mx, cy, 20, -Math.PI / 2, -Math.PI / 2 + timingProg);
+      ctx.stroke();
+
+      // Rotating Main Hand
+      const handAng = vaultTime * 1.8 + chronoOffset + i;
+      ctx.strokeStyle = "#a5f3fc";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(mx, cy);
+      ctx.lineTo(mx + Math.cos(handAng) * 12, cy + Math.sin(handAng) * 12);
       ctx.stroke();
 
       // Split Lap Hand (when active)
       if (lapSplitAngle !== null) {
         ctx.strokeStyle = "#fbbf24";
         ctx.beginPath();
-        ctx.moveTo(mx, H - 103);
-        ctx.lineTo(mx + Math.cos(lapSplitAngle + i) * 11, H - 103 + Math.sin(lapSplitAngle + i) * 11);
+        ctx.moveTo(mx, cy);
+        ctx.lineTo(mx + Math.cos(lapSplitAngle + i) * 12, cy + Math.sin(lapSplitAngle + i) * 12);
         ctx.stroke();
       }
     }
