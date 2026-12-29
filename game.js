@@ -217,6 +217,7 @@
   let supplyThroughput = 1.0; // 0.5x to 2.5x
   let chuteCounts = [0, 0];
   let chuteBias = 0.5; // 0.1 to 0.9 toward C1
+  let levelTimer = 0; // >0 when level has a countdown timer
   let fractures = [];
   let fractureSpawnTimer = 2.5;
 
@@ -290,6 +291,7 @@
     boss = null;
 
     const cfg = LEVELS[levelIdx];
+    levelTimer = idx === 1 ? 90 : 0; // Level 2: 90-second countdown timer
     for (let i = 0; i < cfg.obstacles; i++) {
       obstacles.push({
         x: 260 + i * 145 + Math.random() * 30,
@@ -341,6 +343,7 @@
 
   function spawnEnemy() {
     const cfg = LEVELS[levelIdx];
+    levelTimer = idx === 1 ? 90 : 0; // Level 2: 90-second countdown timer
     const type = cfg.enemyTypes[Math.floor(Math.random() * cfg.enemyTypes.length)];
     const y = 45 + Math.random() * (H - 90);
     if (type === "drone") {
@@ -715,7 +718,8 @@
     }
 
     // Auto-generate & route supply units through frozen pipes
-    supplySpawnTimer -= dt * supplyThroughput;
+    const levelSpeedMult = levelIdx === 1 ? 1.45 : 1 + levelIdx * 0.12;
+    supplySpawnTimer -= dt * supplyThroughput * levelSpeedMult;
     if (supplySpawnTimer <= 0) {
       supplySpawnTimer = 1.1;
       const targetChute = Math.random() < chuteBias ? 0 : 1;
@@ -724,7 +728,7 @@
     const chuteTargets = [244, 584];
     for (let i = supplyUnits.length - 1; i >= 0; i--) {
       const u = supplyUnits[i];
-      u.x += 140 * supplyThroughput * dt;
+      u.x += 140 * supplyThroughput * levelSpeedMult * dt;
       if (u.x >= chuteTargets[u.targetChute]) {
         chuteCounts[u.targetChute] += 1;
         if (Math.abs(chuteCounts[0] - chuteCounts[1]) <= 2) {
@@ -737,6 +741,14 @@
     }
 
     if (bannerTimer > 0) bannerTimer -= dt;
+    if (levelTimer > 0) {
+      levelTimer -= dt;
+      if (levelTimer <= 0) {
+        levelTimer = 0;
+        endGame(false);
+        return;
+      }
+    }
     if (player.invuln > 0) player.invuln -= dt;
     if (player.fireCooldown > 0) player.fireCooldown -= dt;
     if (player.weaponTimer > 0) {
@@ -764,6 +776,7 @@
 
     // Spawn Enemies
     const cfg = LEVELS[levelIdx];
+    levelTimer = idx === 1 ? 90 : 0; // Level 2: 90-second countdown timer
     const diffMult = difficulty === "HARD" ? 0.78 : 1;
     spawnTimer -= dt;
     if (spawnTimer <= 0) {
@@ -1077,7 +1090,8 @@
         ctx.fillStyle = "rgba(148, 163, 184, 0.7)";
         ctx.font = "bold 12px sans-serif";
         ctx.textAlign = "left";
-        ctx.fillText(`SECTOR PROGRESS: ${levelKills} / ${cfg.targetKills}`, 16, H - 16);
+        const timeText = levelTimer > 0 ? `  •  TIME: ${Math.ceil(levelTimer)}s` : "";
+        ctx.fillText(`SECTOR PROGRESS: ${levelKills} / ${cfg.targetKills}${timeText}`, 16, H - 16);
       }
       if (bannerTimer > 0) {
         ctx.fillStyle = "rgba(3, 7, 18, 0.65)";
