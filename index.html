@@ -92,17 +92,21 @@
           </div>
         </div>
 
-        <!-- Instructions Sub-Panel -->
+        <!-- Interactive Tutorial Sub-Panel -->
         <div class="panel menu-panel hidden" id="menu-instructions">
-          <p class="eyebrow">FLIGHT MANUAL</p>
-          <h2 class="sub-title">INSTRUCTIONS</h2>
-          <div class="instructions-list">
-            <div><kbd>WASD</kbd> / <kbd>Arrows</kbd> — Steer Chrono-Skiff</div>
-            <div><kbd>Space</kbd> / <kbd>FIRE</kbd> — Fire Plasma Cannon</div>
-            <div><kbd>P</kbd> / <kbd>Esc</kbd> — Pause / Resume</div>
-            <div><strong>Power-Ups:</strong> <span class="tag-cyan">R</span> Rapid Fire, <span class="tag-gold">T</span> Triple Shot, <span class="tag-green">S</span> Shield +1</div>
+          <p class="eyebrow">INTERACTIVE FLIGHT MANUAL</p>
+          <h2 class="sub-title">TUTORIAL</h2>
+          <div id="tut-tabs" class="tut-tabs"></div>
+          <div id="tut-card" class="tut-card">
+            <h3 id="tut-title">1. Chronograph Alignment</h3>
+            <p id="tut-body" class="subtitle"></p>
+            <div id="tut-keys" class="tut-keys"></div>
           </div>
-          <button class="secondary-btn btn-back-menu">BACK</button>
+          <div class="btn-row">
+            <button id="btn-tut-prev" class="secondary-btn">◀ PREV</button>
+            <button id="btn-tut-next" class="primary-btn">NEXT ▶</button>
+            <button class="secondary-btn btn-back-menu">BACK</button>
+          </div>
         </div>
 
         <!-- Settings Sub-Panel -->

@@ -49,6 +49,12 @@
 
   const btnOpenLevels = document.getElementById("btn-open-levels");
   const btnOpenInstructions = document.getElementById("btn-open-instructions");
+  const tutTabs = document.getElementById("tut-tabs");
+  const tutTitle = document.getElementById("tut-title");
+  const tutBody = document.getElementById("tut-body");
+  const tutKeys = document.getElementById("tut-keys");
+  const btnTutPrev = document.getElementById("btn-tut-prev");
+  const btnTutNext = document.getElementById("btn-tut-next");
   const btnOpenSettings = document.getElementById("btn-open-settings");
   const btnLevelsPlay = document.getElementById("btn-levels-play");
   const btnMenuMusic = document.getElementById("btn-menu-music");
@@ -1567,7 +1573,71 @@
     renderLevelCards();
     showMenuPanel(menuLevels);
   });
-  btnOpenInstructions.addEventListener("click", () => showMenuPanel(menuInstructions));
+  const TUTORIAL_STEPS = [
+    {
+      title: "1. Chronograph Alignment",
+      body: "Rotate the chronograph station dials to align the sweeping cyan main hands with incoming sector timings.",
+      keys: "Controls: Q / E or Mouse Wheel",
+    },
+    {
+      title: "2. Lap Hand Splitting",
+      body: "Divide the rotating lap hand into an independent gold timing path (and rose-pink harmonic in Level 3+).",
+      keys: "Controls: L key, Right-Click, or HUD ⏱ button",
+    },
+    {
+      title: "3. Master Beat Synchronization",
+      body: "Align the split lap hand near 12 o'clock as the master beat pulses across the relay conduit to build Sync Streaks.",
+      keys: "Reward: +150 × Streak bonus points",
+    },
+    {
+      title: "4. Relay & Frost Valve Activation",
+      body: "Trigger a Frost Valve surge to vent cryo-coolant, slow incoming enemies, and shatter active floor hazards.",
+      keys: "Controls: V key or Left-Click on canvas",
+    },
+    {
+      title: "5. Supply Balancing",
+      body: "Balance cryo-capsules between Output Chutes C1 and C2 while adjusting pipe throughput for +50 balance bonuses.",
+      keys: "Controls: 1 / 2 (Split Ratio) • [ / ] (Throughput)",
+    },
+    {
+      title: "6. Brittle Frost Fracture Avoidance",
+      body: "Watch the FROST HUD warning. Avoid jagged ice fractures creeping across the floor, or shatter them with a Frost Valve.",
+      keys: "Move: WASD / Arrow Keys • Fire: Space",
+    },
+  ];
+  let tutStep = 0;
+
+  function renderTutorial() {
+    const step = TUTORIAL_STEPS[tutStep];
+    tutTitle.textContent = step.title;
+    tutBody.textContent = step.body;
+    tutKeys.textContent = step.keys;
+    tutTabs.innerHTML = "";
+    TUTORIAL_STEPS.forEach((_, idx) => {
+      const tab = document.createElement("button");
+      tab.className = "tut-tab" + (idx === tutStep ? " active" : "");
+      tab.textContent = String(idx + 1);
+      tab.addEventListener("click", () => {
+        tutStep = idx;
+        renderTutorial();
+      });
+      tutTabs.appendChild(tab);
+    });
+  }
+
+  btnTutPrev.addEventListener("click", () => {
+    tutStep = (tutStep - 1 + TUTORIAL_STEPS.length) % TUTORIAL_STEPS.length;
+    renderTutorial();
+  });
+  btnTutNext.addEventListener("click", () => {
+    tutStep = (tutStep + 1) % TUTORIAL_STEPS.length;
+    renderTutorial();
+  });
+
+  btnOpenInstructions.addEventListener("click", () => {
+    renderTutorial();
+    showMenuPanel(menuInstructions);
+  });
   btnOpenSettings.addEventListener("click", () => showMenuPanel(menuSettings));
   btnExit.addEventListener("click", () => {
     stopMusicLoop();
