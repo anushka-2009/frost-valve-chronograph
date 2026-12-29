@@ -510,6 +510,7 @@
     }
 
     for (let i = 0; i < 3; i++) {
+      if (levelIdx === 0 && i !== 1) continue; // Level 1 features one chronograph array
       const mx = 150 + i * 300;
       const cy = H - 103;
 
@@ -665,16 +666,18 @@
       if (relayFlash[i] > 0) relayFlash[i] -= dt;
     }
 
-    // Moving Brittle Frost Fractures (spread across vault floor & obstruct machinery)
-    fractureSpawnTimer -= dt;
-    if (fractureSpawnTimer <= 0 && fractures.length < 3) {
-      fractureSpawnTimer = 4.5;
-      fractures.push({
-        x: W + 40,
-        y: H - 46 + (Math.random() * 20 - 10),
-        len: 64 + Math.random() * 32,
-        vx: -55 - levelIdx * 8,
-      });
+    // Moving Brittle Frost Fractures (stable frost conditions in Level 1)
+    if (levelIdx > 0) {
+      fractureSpawnTimer -= dt;
+      if (fractureSpawnTimer <= 0 && fractures.length < 3) {
+        fractureSpawnTimer = 4.5;
+        fractures.push({
+          x: W + 40,
+          y: H - 46 + (Math.random() * 20 - 10),
+          len: 64 + Math.random() * 32,
+          vx: -55 - levelIdx * 8,
+        });
+      }
     }
     for (let i = fractures.length - 1; i >= 0; i--) {
       const f = fractures[i];
@@ -1064,6 +1067,12 @@
 
     // Level Progress / Banner
     if (state === "playing") {
+      if (levelIdx === 0) {
+        ctx.fillStyle = "rgba(165, 243, 252, 0.75)";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText("GUIDE: L/R-Click Split Lap • V/L-Click Frost Valve • 1/2 Balance Chutes • Unlimited Practice", W - 16, H - 16);
+      }
       if (!cfg.boss) {
         ctx.fillStyle = "rgba(148, 163, 184, 0.7)";
         ctx.font = "bold 12px sans-serif";
