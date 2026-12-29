@@ -26,12 +26,64 @@
   const btnRestartPause = document.getElementById("btn-restart-pause");
   const btnRetry = document.getElementById("btn-retry");
   const btnMenu = document.getElementById("btn-menu");
-  const levelButtons = document.querySelectorAll(".lvl-btn");
 
-  // Procedural Web Audio SFX
+  // Animated Main Menu & Sub-Panel Elements
+  const menuPanels = document.querySelectorAll(".menu-panel");
+  const menuMain = document.getElementById("menu-main");
+  const menuLevels = document.getElementById("menu-levels");
+  const menuInstructions = document.getElementById("menu-instructions");
+  const menuSettings = document.getElementById("menu-settings");
+  const menuExit = document.getElementById("menu-exit");
+
+  const btnOpenLevels = document.getElementById("btn-open-levels");
+  const btnOpenInstructions = document.getElementById("btn-open-instructions");
+  const btnOpenSettings = document.getElementById("btn-open-settings");
+  const btnLevelsPlay = document.getElementById("btn-levels-play");
+  const btnMenuMusic = document.getElementById("btn-menu-music");
+  const btnMenuSound = document.getElementById("btn-menu-sound");
+  const btnSetMusic = document.getElementById("btn-set-music");
+  const btnSetSound = document.getElementById("btn-set-sound");
+  const btnSetDiff = document.getElementById("btn-set-diff");
+  const btnExit = document.getElementById("btn-exit");
+  const levelCards = document.querySelectorAll(".lvl-card");
+
+  // Procedural Web Audio SFX & Ambient Music
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   let audioCtx = null;
   let muted = false;
+  let musicEnabled = true;
+  let musicTimer = null;
+  let musicStep = 0;
+  let difficulty = "NORMAL"; // NORMAL | HARD
+  const MUSIC_NOTES = [130.81, 164.81, 196.0, 246.94, 196.0, 164.81];
+
+  function startMusicLoop() {
+    if (musicTimer || !musicEnabled) return;
+    musicTimer = setInterval(() => {
+      if (!musicEnabled || state === "paused") return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const freq = MUSIC_NOTES[musicStep % MUSIC_NOTES.length];
+      musicStep += 1;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.36);
+    }, 380);
+  }
+
+  function stopMusicLoop() {
+    if (musicTimer) {
+      clearInterval(musicTimer);
+      musicTimer = null;
+    }
+  }
 
   function playTone(freq, duration, type = "square", gainVal = 0.08, slide = 0) {
     if (muted) return;
@@ -251,6 +303,7 @@
     player = createPlayer();
     setupLevel(selectedStartLevel - 1);
     state = "playing";
+    startMusicLoop();
     overlayStart.classList.remove("active");
     overlayPause.classList.remove("active");
     overlayEnd.classList.remove("active");
@@ -411,10 +464,11 @@
 
     // Spawn Enemies
     const cfg = LEVELS[levelIdx];
+    const diffMult = difficulty === "HARD" ? 0.78 : 1;
     spawnTimer -= dt;
     if (spawnTimer <= 0) {
       spawnEnemy();
-      spawnTimer = cfg.spawnInterval;
+      spawnTimer = cfg.spawnInterval * diffMult;
     }
 
     // Obstacles
@@ -759,29 +813,82 @@
     }
   }
 
-  btnMute.addEventListener("click", () => {
-    muted = !muted;
+  function syncAudioUI() {
     btnMute.textContent = muted ? "🔇" : "🔊";
+    btnMenuSound.textContent = muted ? "🔇 SOUND: OFF" : "🔊 SOUND: ON";
+    btnMenuSound.classList.toggle("active", !muted);
+    btnSetSound.textContent = muted ? "OFF" : "ON";
+    btnSetSound.classList.toggle("active", !muted);
+
+    btnMenuMusic.textContent = musicEnabled ? "🎵 MUSIC: ON" : "🎵 MUSIC: OFF";
+    btnMenuMusic.classList.toggle("active", musicEnabled);
+    btnSetMusic.textContent = musicEnabled ? "ON" : "OFF";
+    btnSetMusic.classList.toggle("active", musicEnabled);
+  }
+
+  function toggleSound() {
+    muted = !muted;
+    syncAudioUI();
+  }
+
+  function toggleMusic() {
+    musicEnabled = !musicEnabled;
+    if (musicEnabled) startMusicLoop();
+    else stopMusicLoop();
+    syncAudioUI();
+  }
+
+  function showMenuPanel(panel) {
+    menuPanels.forEach((p) => p.classList.add("hidden"));
+    panel.classList.remove("hidden");
+  }
+
+  btnMute.addEventListener("click", toggleSound);
+  btnMenuSound.addEventListener("click", toggleSound);
+  btnSetSound.addEventListener("click", toggleSound);
+  btnMenuMusic.addEventListener("click", toggleMusic);
+  btnSetMusic.addEventListener("click", toggleMusic);
+
+  btnSetDiff.addEventListener("click", () => {
+    difficulty = difficulty === "NORMAL" ? "HARD" : "NORMAL";
+    btnSetDiff.textContent = difficulty;
+    btnSetDiff.classList.toggle("active", difficulty === "HARD");
   });
+
   btnPause.addEventListener("click", togglePause);
   btnStart.addEventListener("click", startGame);
+  btnLevelsPlay.addEventListener("click", startGame);
   btnResume.addEventListener("click", togglePause);
   btnRetry.addEventListener("click", startGame);
+
+  btnOpenLevels.addEventListener("click", () => showMenuPanel(menuLevels));
+  btnOpenInstructions.addEventListener("click", () => showMenuPanel(menuInstructions));
+  btnOpenSettings.addEventListener("click", () => showMenuPanel(menuSettings));
+  btnExit.addEventListener("click", () => {
+    stopMusicLoop();
+    showMenuPanel(menuExit);
+    window.close();
+  });
+
+  document.querySelectorAll(".btn-back-menu").forEach((btn) => {
+    btn.addEventListener("click", () => showMenuPanel(menuMain));
+  });
 
   function goToMenu() {
     state = "menu";
     overlayPause.classList.remove("active");
     overlayEnd.classList.remove("active");
     overlayStart.classList.add("active");
+    showMenuPanel(menuMain);
   }
   btnRestartPause.addEventListener("click", goToMenu);
   btnMenu.addEventListener("click", goToMenu);
 
-  levelButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      levelButtons.forEach((b) => b.classList.remove("selected"));
-      btn.classList.add("selected");
-      selectedStartLevel = Number(btn.dataset.level);
+  levelCards.forEach((card) => {
+    card.addEventListener("click", () => {
+      levelCards.forEach((c) => c.classList.remove("selected"));
+      card.classList.add("selected");
+      selectedStartLevel = Number(card.dataset.level);
     });
   });
 

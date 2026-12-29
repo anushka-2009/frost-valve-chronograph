@@ -34,28 +34,84 @@
     <main id="canvas-wrap">
       <canvas id="game-canvas" width="900" height="600"></canvas>
 
-      <!-- Title / Start Overlay -->
+      <!-- Title / Animated Main Menu Overlay -->
       <div id="overlay-start" class="overlay active">
-        <div class="panel">
+        <div class="panel menu-panel" id="menu-main">
           <p class="eyebrow">2D HTML5 CANVAS ARCADE</p>
           <h1 class="game-title">FROST VALVE</h1>
-          <p class="subtitle">Pilot the Chrono-Skiff through 5 escalating sectors, shatter cryo-drones, and defeat the Frost Sovereign.</p>
-          <div class="controls-grid">
-            <div><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</div>
-            <div><kbd>Space</kbd> Fire</div>
-            <div><kbd>P</kbd> Pause</div>
+          <p class="subtitle">Pilot the Chrono-Skiff through 5 escalating sectors and defeat the Frost Sovereign.</p>
+
+          <div class="menu-stack">
+            <button id="btn-start" class="primary-btn menu-btn">▶ PLAY</button>
+            <button id="btn-open-levels" class="secondary-btn menu-btn">◈ LEVEL SELECTION</button>
+            <button id="btn-open-instructions" class="secondary-btn menu-btn">ℹ INSTRUCTIONS</button>
+            <button id="btn-open-settings" class="secondary-btn menu-btn">⚙ SETTINGS</button>
           </div>
-          <div class="level-select">
-            <span class="level-select-label">SELECT START LEVEL:</span>
-            <div id="level-buttons" class="level-buttons">
-              <button class="lvl-btn selected" data-level="1">1</button>
-              <button class="lvl-btn" data-level="2">2</button>
-              <button class="lvl-btn" data-level="3">3</button>
-              <button class="lvl-btn" data-level="4">4</button>
-              <button class="lvl-btn" data-level="5">5</button>
-            </div>
+
+          <div class="menu-quick-row">
+            <button id="btn-menu-music" class="chip-btn active" title="Toggle Music">🎵 MUSIC: ON</button>
+            <button id="btn-menu-sound" class="chip-btn active" title="Toggle Sound FX">🔊 SOUND: ON</button>
+            <button id="btn-exit" class="chip-btn danger" title="Exit Game">✕ EXIT</button>
           </div>
-          <button id="btn-start" class="primary-btn">LAUNCH MISSION</button>
+        </div>
+
+        <!-- Level Selection Sub-Panel -->
+        <div class="panel menu-panel hidden" id="menu-levels">
+          <p class="eyebrow">SECTOR SELECT</p>
+          <h2 class="sub-title">CHOOSE LEVEL</h2>
+          <div id="level-cards" class="level-cards">
+            <button class="lvl-card selected" data-level="1"><strong>1. CRYO-GATE</strong><span>Frost Drones</span></button>
+            <button class="lvl-card" data-level="2"><strong>2. THERMAL DRIFT</strong><span>Weaving Strikers</span></button>
+            <button class="lvl-card" data-level="3"><strong>3. VALVE LABYRINTH</strong><span>Sentinels &amp; Icebergs</span></button>
+            <button class="lvl-card" data-level="4"><strong>4. CHRONOS SURGE</strong><span>Homing Seekers</span></button>
+            <button class="lvl-card" data-level="5"><strong>5. FROST SOVEREIGN</strong><span>Sector Boss</span></button>
+          </div>
+          <div class="btn-row">
+            <button id="btn-levels-play" class="primary-btn">LAUNCH</button>
+            <button class="secondary-btn btn-back-menu">BACK</button>
+          </div>
+        </div>
+
+        <!-- Instructions Sub-Panel -->
+        <div class="panel menu-panel hidden" id="menu-instructions">
+          <p class="eyebrow">FLIGHT MANUAL</p>
+          <h2 class="sub-title">INSTRUCTIONS</h2>
+          <div class="instructions-list">
+            <div><kbd>WASD</kbd> / <kbd>Arrows</kbd> — Steer Chrono-Skiff</div>
+            <div><kbd>Space</kbd> / <kbd>FIRE</kbd> — Fire Plasma Cannon</div>
+            <div><kbd>P</kbd> / <kbd>Esc</kbd> — Pause / Resume</div>
+            <div><strong>Power-Ups:</strong> <span class="tag-cyan">R</span> Rapid Fire, <span class="tag-gold">T</span> Triple Shot, <span class="tag-green">S</span> Shield +1</div>
+          </div>
+          <button class="secondary-btn btn-back-menu">BACK</button>
+        </div>
+
+        <!-- Settings Sub-Panel -->
+        <div class="panel menu-panel hidden" id="menu-settings">
+          <p class="eyebrow">SYSTEM CONFIG</p>
+          <h2 class="sub-title">SETTINGS</h2>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Background Music</span>
+              <button id="btn-set-music" class="chip-btn active">ON</button>
+            </label>
+            <label class="setting-row">
+              <span>Sound Effects</span>
+              <button id="btn-set-sound" class="chip-btn active">ON</button>
+            </label>
+            <label class="setting-row">
+              <span>Difficulty</span>
+              <button id="btn-set-diff" class="chip-btn">NORMAL</button>
+            </label>
+          </div>
+          <button class="secondary-btn btn-back-menu">BACK</button>
+        </div>
+
+        <!-- Exit Sub-Panel -->
+        <div class="panel menu-panel hidden" id="menu-exit">
+          <p class="eyebrow">CHRONO-SKIFF DOCKED</p>
+          <h2 class="sub-title">SESSION ENDED</h2>
+          <p class="subtitle">You may close this browser tab or return to the main menu.</p>
+          <button class="primary-btn btn-back-menu">RETURN TO MENU</button>
         </div>
       </div>
 

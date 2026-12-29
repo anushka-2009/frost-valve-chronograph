@@ -331,3 +331,145 @@ kbd {
     font-size: 15px;
   }
 }
+
+/* Animated Main Menu & Sub-Panels */
+.menu-panel.hidden {
+  display: none;
+}
+
+.menu-panel {
+  animation: menuFadeIn 0.28s ease-out;
+}
+
+@keyframes menuFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.game-title {
+  animation: titleGlow 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes titleGlow {
+  from {
+    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.35));
+  }
+  to {
+    filter: drop-shadow(0 0 18px rgba(165, 243, 252, 0.75));
+  }
+}
+
+.menu-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.menu-btn {
+  width: 100%;
+  padding: 10px 16px;
+}
+
+.menu-quick-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-btn {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.85);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.chip-btn.active {
+  color: var(--ice);
+  border-color: var(--cyan);
+  background: rgba(56, 189, 248, 0.16);
+}
+
+.chip-btn.danger:hover {
+  border-color: var(--pink);
+  color: #fecdd3;
+  background: rgba(244, 63, 94, 0.18);
+}
+
+.sub-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ice);
+  margin-bottom: 14px;
+}
+
+.level-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.lvl-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.85);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.lvl-card span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.lvl-card.selected,
+.lvl-card:hover {
+  border-color: var(--cyan);
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.instructions-list,
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  font-size: 13px;
+  color: var(--text);
+  margin-bottom: 18px;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.tag-cyan { color: var(--cyan); font-weight: 800; }
+.tag-gold { color: var(--gold); font-weight: 800; }
+.tag-green { color: #22c55e; font-weight: 800; }
