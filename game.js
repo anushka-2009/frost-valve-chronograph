@@ -637,11 +637,15 @@
     ctx.lineTo(W, 40);
     ctx.stroke();
 
-    // Pulsing coolant nodes on supply pipes
+    // Pulsing coolant nodes & animated Frost Valve mechanisms on supply pipes
     for (let x = 80; x < W; x += 180) {
       const pulse = 0.4 + 0.4 * Math.sin(vaultTime * 3 + x);
-      ctx.fillStyle = `rgba(165, 243, 252, ${pulse})`;
-      ctx.fillRect(x, 32, 16, 16);
+      const valveOpen = frostValveTimer > 0 ? 6 * Math.abs(Math.sin(vaultTime * 10)) : 0;
+      ctx.fillStyle = frostValveTimer > 0 ? "#a5f3fc" : `rgba(165, 243, 252, ${pulse})`;
+      ctx.fillRect(x, 32 - valveOpen * 0.5, 16, 16 + valveOpen);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x - 2, 30, 20, 20);
     }
 
     // 3. Animated Frost Valve Chronograph Arrays
@@ -706,7 +710,14 @@
         ctx.fillRect(mx + 36, H - 120 + b * 10, 14, 5);
       }
 
-      // Chronograph Station Dial + Timing Indicators
+      // Chronograph Station Dial + Timing Indicators + Sync Shockwave Ring
+      if (relayFlash[i] > 0) {
+        ctx.strokeStyle = `rgba(251, 191, 36, ${relayFlash[i] * 2})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(mx, cy, 24 + (0.35 - relayFlash[i]) * 45, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.strokeStyle = relayFlash[i] > 0 ? "#fbbf24" : "#38bdf8";
       ctx.lineWidth = relayFlash[i] > 0 ? 2.5 : 1.5;
       ctx.beginPath();
