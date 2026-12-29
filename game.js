@@ -43,39 +43,64 @@
   const btnMenuSound = document.getElementById("btn-menu-sound");
   const btnSetMusic = document.getElementById("btn-set-music");
   const btnSetSound = document.getElementById("btn-set-sound");
+  const volMusic = document.getElementById("vol-music");
+  const volSfx = document.getElementById("vol-sfx");
   const btnSetDiff = document.getElementById("btn-set-diff");
   const btnExit = document.getElementById("btn-exit");
   const levelCardsContainer = document.getElementById("level-cards");
 
-  // Procedural Web Audio SFX & Ambient Music
+  // Procedural Web Audio SFX & Royalty-Free Level/Outcome Music
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   let audioCtx = null;
   let muted = false;
   let musicEnabled = true;
+  let musicVolume = 0.6;
+  let sfxVolume = 0.8;
   let musicTimer = null;
   let musicStep = 0;
   let difficulty = "NORMAL"; // NORMAL | HARD
-  const MUSIC_NOTES = [130.81, 164.81, 196.0, 246.94, 196.0, 164.81];
+  const LEVEL_THEMES = [
+    [130.81, 164.81, 196.0, 246.94, 196.0, 164.81], // L1: Cryo-Gate
+    [146.83, 174.61, 220.0, 261.63, 220.0, 174.61], // L2: Thermal Drift
+    [110.0, 146.83, 164.81, 220.0, 164.81, 146.83], // L3: Valve Labyrinth
+    [123.47, 155.56, 185.0, 246.94, 185.0, 155.56], // L4: Chronos Surge
+    [98.0, 130.81, 155.56, 196.0, 233.08, 155.56],  // L5: Frost Sovereign
+  ];
 
   function startMusicLoop() {
     if (musicTimer || !musicEnabled) return;
     musicTimer = setInterval(() => {
-      if (!musicEnabled || state === "paused") return;
+      if (!musicEnabled || state === "paused" || musicVolume <= 0) return;
       if (!audioCtx) audioCtx = new AudioCtx();
       if (audioCtx.state === "suspended") audioCtx.resume();
-      const freq = MUSIC_NOTES[musicStep % MUSIC_NOTES.length];
+      const notes = LEVEL_THEMES[levelIdx] || LEVEL_THEMES[0];
+      const freq = notes[musicStep % notes.length];
       musicStep += 1;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = "sine";
+      osc.type = musicStep % 4 === 0 ? "triangle" : "sine";
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+      gain.gain.setValueAtTime(0.05 * musicVolume, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.34);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start();
-      osc.stop(audioCtx.currentTime + 0.36);
-    }, 380);
+      osc.stop(audioCtx.currentTime + 0.35);
+    }, 360);
+  }
+
+  function playVictoryMusic() {
+    if (!musicEnabled || musicVolume <= 0) return;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      setTimeout(() => playTone(f, 0.22, "triangle", 0.09 * musicVolume, 20), i * 120);
+    });
+  }
+
+  function playDefeatMusic() {
+    if (!musicEnabled || musicVolume <= 0) return;
+    [329.63, 293.66, 246.94, 196.0].forEach((f, i) => {
+      setTimeout(() => playTone(f, 0.25, "sawtooth", 0.07 * musicVolume, -20), i * 150);
+    });
   }
 
   function stopMusicLoop() {
@@ -86,7 +111,7 @@
   }
 
   function playTone(freq, duration, type = "square", gainVal = 0.08, slide = 0) {
-    if (muted) return;
+    if (muted || sfxVolume <= 0) return;
     if (!audioCtx) audioCtx = new AudioCtx();
     if (audioCtx.state === "suspended") audioCtx.resume();
     const osc = audioCtx.createOscillator();
@@ -99,7 +124,7 @@
         audioCtx.currentTime + duration
       );
     }
-    gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+    gain.gain.setValueAtTime(gainVal * sfxVolume, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
@@ -419,6 +444,9 @@
 
   function endGame(victory) {
     state = victory ? "victory" : "gameover";
+    stopMusicLoop();
+    if (victory) playVictoryMusic();
+    else playDefeatMusic();
     if (score > bestScore) {
       bestScore = score;
       localStorage.setItem(BEST_KEY, String(bestScore));
@@ -1327,6 +1355,12 @@
   btnSetSound.addEventListener("click", toggleSound);
   btnMenuMusic.addEventListener("click", toggleMusic);
   btnSetMusic.addEventListener("click", toggleMusic);
+  volMusic.addEventListener("input", (e) => {
+    musicVolume = Number(e.target.value) / 100;
+  });
+  volSfx.addEventListener("input", (e) => {
+    sfxVolume = Number(e.target.value) / 100;
+  });
 
   btnSetDiff.addEventListener("click", () => {
     difficulty = difficulty === "NORMAL" ? "HARD" : "NORMAL";
