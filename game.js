@@ -204,6 +204,9 @@
   let stars = [];
   let boss = null;
   let vaultTime = 0;
+  let chronoOffset = 0;
+  let lapSplitAngle = null;
+  let frostValveTimer = 0;
 
   function initStars() {
     stars = Array.from({ length: 75 }, () => ({
@@ -476,11 +479,20 @@
       ctx.beginPath();
       ctx.arc(mx, H - 103, 15, 0, Math.PI * 2);
       ctx.stroke();
-      const handAng = vaultTime * 1.8 + i;
+      const handAng = vaultTime * 1.8 + chronoOffset + i;
       ctx.beginPath();
       ctx.moveTo(mx, H - 103);
       ctx.lineTo(mx + Math.cos(handAng) * 11, H - 103 + Math.sin(handAng) * 11);
       ctx.stroke();
+
+      // Split Lap Hand (when active)
+      if (lapSplitAngle !== null) {
+        ctx.strokeStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.moveTo(mx, H - 103);
+        ctx.lineTo(mx + Math.cos(lapSplitAngle + i) * 11, H - 103 + Math.sin(lapSplitAngle + i) * 11);
+        ctx.stroke();
+      }
     }
 
     // 4. Output Chutes (recessed along upper vault wall)
@@ -515,6 +527,10 @@
     }
 
     if (state !== "playing") return;
+
+    if (frostValveTimer > 0) frostValveTimer -= dt;
+    if (keys["KeyQ"]) chronoOffset -= 2.4 * dt;
+    if (keys["KeyE"]) chronoOffset += 2.4 * dt;
 
     if (bannerTimer > 0) bannerTimer -= dt;
     if (player.invuln > 0) player.invuln -= dt;
@@ -582,9 +598,10 @@
     }
 
     // Enemies
+    const cryoSlow = frostValveTimer > 0 ? 0.45 : 1;
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i];
-      e.x += e.vx * dt;
+      e.x += e.vx * dt * cryoSlow;
       if (e.type === "striker") {
         e.phase += dt * 4;
         e.y += Math.sin(e.phase) * 110 * dt;
@@ -874,14 +891,44 @@
     requestAnimationFrame(loop);
   }
 
+  function splitLapHand() {
+    lapSplitAngle = lapSplitAngle === null ? vaultTime * 1.8 + chronoOffset : null;
+    playTone(880, 0.06, "sine", 0.07);
+  }
+
+  function activateFrostValve() {
+    if (frostValveTimer > 0) return;
+    frostValveTimer = 3.0;
+    sfx.powerup();
+    spawnParticles(W / 2, 70, "#a5f3fc", 22);
+  }
+
   // Event Listeners
   window.addEventListener("keydown", (e) => {
     keys[e.code] = true;
     if (e.code === "Space" && state === "playing") e.preventDefault();
+    if (e.code === "KeyL" && state === "playing") splitLapHand();
+    if (e.code === "KeyV" && state === "playing") activateFrostValve();
     if ((e.code === "KeyP" || e.code === "Escape") && (state === "playing" || state === "paused")) {
       togglePause();
     }
   });
+
+  canvas.addEventListener("wheel", (e) => {
+    if (state !== "playing") return;
+    e.preventDefault();
+    chronoOffset += e.deltaY * 0.004;
+  }, { passive: false });
+
+  canvas.addEventListener("mousedown", (e) => {
+    if (state !== "playing") return;
+    if (e.button === 2) {
+      splitLapHand();
+    } else if (e.button === 0) {
+      activateFrostValve();
+    }
+  });
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   window.addEventListener("keyup", (e) => {
     keys[e.code] = false;
   });
