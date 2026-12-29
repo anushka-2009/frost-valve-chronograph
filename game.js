@@ -9,6 +9,12 @@
   // HUD & Overlay Elements
   const hudScore = document.getElementById("hud-score");
   const hudLevel = document.getElementById("hud-level");
+  const hudTimer = document.getElementById("hud-timer");
+  const hudSync = document.getElementById("hud-sync");
+  const hudLap = document.getElementById("hud-lap");
+  const hudThroughput = document.getElementById("hud-throughput");
+  const hudBalance = document.getElementById("hud-balance");
+  const hudFracture = document.getElementById("hud-fracture");
   const hudLives = document.getElementById("hud-lives");
   const hudBest = document.getElementById("hud-best");
   const btnMute = document.getElementById("btn-mute");
@@ -402,6 +408,24 @@
   function updateHUD() {
     hudScore.textContent = String(score).padStart(5, "0");
     hudLevel.textContent = `${levelIdx + 1} / 5`;
+    hudTimer.textContent = levelTimer > 0 ? `${Math.ceil(levelTimer)}s` : "∞";
+    hudSync.textContent = syncStreak > 0 ? `x${syncStreak}` : "READY";
+    if (lapSplitActive) {
+      const deg = Math.round((((lapPathAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) * (180 / Math.PI));
+      hudLap.textContent = `${deg}°`;
+    } else {
+      hudLap.textContent = "SINGLE";
+    }
+    hudThroughput.textContent = `${supplyThroughput.toFixed(1)}x`;
+    const c1Pct = Math.round(chuteBias * 100);
+    hudBalance.textContent = `${c1Pct}/${100 - c1Pct}`;
+    if (fractures.length > 0) {
+      hudFracture.textContent = `⚠ ${fractures.length}`;
+      hudFracture.classList.add("hud-warn");
+    } else {
+      hudFracture.textContent = "STABLE";
+      hudFracture.classList.remove("hud-warn");
+    }
     hudBest.textContent = String(bestScore).padStart(5, "0");
     hudLives.innerHTML = "";
     const lives = player ? player.lives : 0;
@@ -885,6 +909,8 @@
     }
 
     if (state !== "playing") return;
+
+    updateHUD();
 
     if (frostValveTimer > 0) frostValveTimer -= dt;
     if (keys["KeyQ"]) {
@@ -1400,6 +1426,8 @@
 
   canvas.addEventListener("wheel", (e) => {
     if (state !== "playing") return;
+
+    updateHUD();
     e.preventDefault();
     chronoOffset += e.deltaY * 0.004;
     sfx.chronoRotate();
@@ -1407,6 +1435,8 @@
 
   canvas.addEventListener("mousedown", (e) => {
     if (state !== "playing") return;
+
+    updateHUD();
     if (e.button === 2) {
       splitLapHand();
     } else if (e.button === 0) {

@@ -554,3 +554,23 @@ kbd {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
+/* Professional Telemetry HUD */
+#hud-bar {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+#hud-bar .hud-value {
+  font-size: 14px;
+}
+
+.hud-warn {
+  color: var(--pink) !important;
+  animation: pulseWarn 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes pulseWarn {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
