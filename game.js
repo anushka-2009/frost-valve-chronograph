@@ -207,6 +207,11 @@
   let chronoOffset = 0;
   let lapSplitAngle = null;
   let frostValveTimer = 0;
+  let supplyUnits = [];
+  let supplySpawnTimer = 0;
+  let supplyThroughput = 1.0; // 0.5x to 2.5x
+  let chuteCounts = [0, 0];
+  let nextChute = 0;
 
   function initStars() {
     stars = Array.from({ length: 75 }, () => ({
@@ -549,16 +554,35 @@
       }
     }
 
-    // 4. Output Chutes (recessed along upper vault wall)
-    for (let x = 220; x < W; x += 340) {
+    // 4. Two Competing Output Chutes & Traveling Supply Units
+    const chuteXs = [220, 560];
+    chuteXs.forEach((cx, idx) => {
       ctx.fillStyle = "#020617";
-      ctx.strokeStyle = "#fbbf24";
+      ctx.strokeStyle = idx === 0 ? "#38bdf8" : "#fbbf24";
       ctx.lineWidth = 1.5;
-      ctx.fillRect(x, 60, 44, 22);
-      ctx.strokeRect(x, 60, 44, 22);
+      ctx.fillRect(cx, 60, 48, 24);
+      ctx.strokeRect(cx, 60, 48, 24);
       ctx.fillStyle = "rgba(165, 243, 252, 0.2)";
-      ctx.fillRect(x + 6, 82, 32, 10);
+      ctx.fillRect(cx + 8, 84, 32, 8);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "bold 10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`C${idx + 1}:${chuteCounts[idx]}`, cx + 24, 76);
+    });
+
+    // Supply Units traveling through frozen pipe
+    for (const u of supplyUnits) {
+      ctx.fillStyle = u.targetChute === 0 ? "#38bdf8" : "#fbbf24";
+      ctx.beginPath();
+      ctx.arc(u.x, u.y, 5, 0, Math.PI * 2);
+      ctx.fill();
     }
+
+    // Throughput indicator on pipe
+    ctx.fillStyle = "rgba(165, 243, 252, 0.75)";
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(`PIPE THROUGHPUT: ${supplyThroughput.toFixed(1)}x ([ / ])`, W - 16, 44);
 
     // 5. Frozen Walls (top & bottom armored bulkheads with frost rim)
     ctx.fillStyle = "#0b1324";
@@ -585,6 +609,24 @@
     if (frostValveTimer > 0) frostValveTimer -= dt;
     if (keys["KeyQ"]) chronoOffset -= 2.4 * dt;
     if (keys["KeyE"]) chronoOffset += 2.4 * dt;
+
+    // Auto-generate & route supply units through frozen pipes
+    supplySpawnTimer -= dt * supplyThroughput;
+    if (supplySpawnTimer <= 0) {
+      supplySpawnTimer = 1.1;
+      supplyUnits.push({ x: 10, y: 40, targetChute: nextChute });
+      nextChute = nextChute === 0 ? 1 : 0;
+    }
+    const chuteTargets = [244, 584];
+    for (let i = supplyUnits.length - 1; i >= 0; i--) {
+      const u = supplyUnits[i];
+      u.x += 140 * supplyThroughput * dt;
+      if (u.x >= chuteTargets[u.targetChute]) {
+        chuteCounts[u.targetChute] += 1;
+        spawnParticles(u.x, 64, u.targetChute === 0 ? "#38bdf8" : "#fbbf24", 4);
+        supplyUnits.splice(i, 1);
+      }
+    }
 
     if (bannerTimer > 0) bannerTimer -= dt;
     if (player.invuln > 0) player.invuln -= dt;
@@ -963,6 +1005,8 @@
     if (e.code === "Space" && state === "playing") e.preventDefault();
     if (e.code === "KeyL" && state === "playing") splitLapHand();
     if (e.code === "KeyV" && state === "playing") activateFrostValve();
+    if (e.code === "BracketLeft") supplyThroughput = Math.max(0.5, +(supplyThroughput - 0.2).toFixed(1));
+    if (e.code === "BracketRight") supplyThroughput = Math.min(2.5, +(supplyThroughput + 0.2).toFixed(1));
     if ((e.code === "KeyP" || e.code === "Escape") && (state === "playing" || state === "paused")) {
       togglePause();
     }
