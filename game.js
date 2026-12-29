@@ -145,6 +145,24 @@
       playTone(440, 0.1, "triangle", 0.09, 120);
       setTimeout(() => playTone(660, 0.14, "triangle", 0.09, 180), 90);
     },
+    chronoRotate: () => playTone(340, 0.035, "triangle", 0.04, 40),
+    lapSplit: () => {
+      playTone(880, 0.06, "sine", 0.07, 120);
+      setTimeout(() => playTone(1174, 0.08, "sine", 0.06, 0), 45);
+    },
+    relaySync: () => {
+      playTone(587, 0.1, "triangle", 0.09, 160);
+      setTimeout(() => playTone(880, 0.14, "sine", 0.09, 120), 60);
+    },
+    supplyMove: () => playTone(480, 0.045, "sine", 0.035, 90),
+    valveActivate: () => playTone(260, 0.18, "sawtooth", 0.08, 420),
+    fracture: () => playTone(190, 0.12, "square", 0.07, -110),
+    button: () => playTone(520, 0.04, "sine", 0.05, 80),
+    victory: () => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.18, "triangle", 0.09, 30), i * 100);
+      });
+    },
   };
 
   // Level Definitions (5 Playable Levels)
@@ -445,8 +463,12 @@
   function endGame(victory) {
     state = victory ? "victory" : "gameover";
     stopMusicLoop();
-    if (victory) playVictoryMusic();
-    else playDefeatMusic();
+    if (victory) {
+      playVictoryMusic();
+      sfx.victory();
+    } else {
+      playDefeatMusic();
+    }
     if (score > bestScore) {
       bestScore = score;
       localStorage.setItem(BEST_KEY, String(bestScore));
@@ -788,8 +810,14 @@
     if (state !== "playing") return;
 
     if (frostValveTimer > 0) frostValveTimer -= dt;
-    if (keys["KeyQ"]) chronoOffset -= 2.4 * dt;
-    if (keys["KeyE"]) chronoOffset += 2.4 * dt;
+    if (keys["KeyQ"]) {
+      chronoOffset -= 2.4 * dt;
+      if (Math.random() < 0.25) sfx.chronoRotate();
+    }
+    if (keys["KeyE"]) {
+      chronoOffset += 2.4 * dt;
+      if (Math.random() < 0.25) sfx.chronoRotate();
+    }
 
     // Split-driven chronograph timing paths & staggered relay activations
     if (lapSplitActive) {
@@ -813,6 +841,7 @@
       fractureSpawnTimer -= dt;
       if (fractureSpawnTimer <= 0 && fractures.length < (levelIdx >= 3 ? 5 : 3)) {
         fractureSpawnTimer = levelIdx >= 3 ? 2.8 : 4.5;
+        sfx.fracture();
         fractures.push({
           x: W + 40,
           y: H - 46 + (Math.random() * 20 - 10),
@@ -849,7 +878,7 @@
           syncBannerTimer = 1.1;
           score += 150 * syncStreak;
           if (syncStreak >= 3) unlockAchievement("CHRONO_SYNC_STREAK");
-          sfx.powerup();
+          sfx.relaySync();
           spawnParticles(W / 2, H - 103, "#fbbf24", 14);
           updateHUD();
         } else {
@@ -876,6 +905,7 @@
           score += 50;
           updateHUD();
         }
+        sfx.supplyMove();
         spawnParticles(u.x, 64, u.targetChute === 0 ? "#38bdf8" : "#fbbf24", 4);
         supplyUnits.splice(i, 1);
       }
@@ -1266,13 +1296,13 @@
   function splitLapHand() {
     lapSplitActive = !lapSplitActive;
     if (lapSplitActive) lapPathAngle = vaultTime * 1.8 + chronoOffset;
-    playTone(lapSplitActive ? 880 : 520, 0.07, "sine", 0.07);
+    sfx.lapSplit();
   }
 
   function activateFrostValve() {
     if (frostValveTimer > 0) return;
     frostValveTimer = 3.0;
-    sfx.powerup();
+    sfx.valveActivate();
     spawnParticles(W / 2, 70, "#a5f3fc", 22);
   }
 
@@ -1295,6 +1325,7 @@
     if (state !== "playing") return;
     e.preventDefault();
     chronoOffset += e.deltaY * 0.004;
+    sfx.chronoRotate();
   }, { passive: false });
 
   canvas.addEventListener("mousedown", (e) => {
@@ -1426,6 +1457,10 @@
   });
   touchFire.addEventListener("touchend", () => {
     touchState.fire = false;
+  });
+
+  document.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => sfx.button());
   });
 
   initStars();
