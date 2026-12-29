@@ -356,6 +356,7 @@
   let relayFlash = [0, 0, 0];
   let masterBeatTimer = 0;
   let syncStreak = 0;
+  let syncErrors = 0;
   let syncBannerTimer = 0;
   let frostValveTimer = 0;
   let supplyUnits = [];
@@ -524,6 +525,8 @@
     endTitle.textContent = victory ? "CONGRATULATIONS!" : "GAME OVER";
     endSummary.textContent = `Final Score: ${score}  •  Best: ${bestScore}`;
     endPanel.classList.toggle("victory-popup", victory);
+    endPanel.classList.toggle("gameover-popup", !victory);
+    btnRetry.textContent = victory ? "PLAY AGAIN" : "TRY AGAIN";
     if (victory) {
       const earned = score >= 2500 ? 3 : score >= 1200 ? 2 : 1;
       const starsStr = "★".repeat(earned) + "☆".repeat(3 - earned);
@@ -534,10 +537,19 @@
         <div class="end-stat-box"><span class="end-stat-label">SYNCED RELAYS</span><span class="end-stat-val">x${syncStreak}</span></div>
         <div class="end-stat-box"><span class="end-stat-label">SUPPLY BALANCE</span><span class="end-stat-val">${c1Pct}/${100 - c1Pct} (${chuteCounts[0] + chuteCounts[1]})</span></div>
       `;
-      endStats.classList.remove("hidden");
     } else {
-      endStats.classList.add("hidden");
+      const cfg = LEVELS[levelIdx] || LEVELS[0];
+      const objStr = cfg.boss ? "BOSS ACTIVE" : `${levelKills} / ${cfg.targetKills}`;
+      const timeStr = levelTimer > 0 ? `${Math.ceil(levelTimer)}s` : "∞";
+      const imbalance = Math.abs(chuteCounts[0] - chuteCounts[1]);
+      endStats.innerHTML = `
+        <div class="end-stat-box"><span class="end-stat-label">INCOMPLETE OBJ.</span><span class="end-stat-val" style="color:#fb7185">${objStr}</span></div>
+        <div class="end-stat-box"><span class="end-stat-label">REMAINING TIME</span><span class="end-stat-val">${timeStr}</span></div>
+        <div class="end-stat-box"><span class="end-stat-label">SYNC ERRORS</span><span class="end-stat-val" style="color:#fb7185">${syncErrors}</span></div>
+        <div class="end-stat-box"><span class="end-stat-label">SUPPLY IMBALANCE</span><span class="end-stat-val">Δ ${imbalance}</span></div>
+      `;
     }
+    endStats.classList.remove("hidden");
     btnNextLevel.classList.toggle("hidden", !(victory && levelIdx + 1 < LEVELS.length));
     overlayEnd.classList.add("active");
   }
@@ -1003,6 +1015,7 @@
           updateHUD();
         } else {
           syncStreak = 0;
+          syncErrors += 1;
         }
       }
     }

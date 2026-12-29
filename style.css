@@ -624,3 +624,18 @@ kbd {
   font-weight: 800;
   color: var(--ice);
 }
+
+/* Animated GAME OVER Popup */
+.gameover-popup {
+  animation: gameoverShake 0.42s ease-out;
+  border-color: var(--pink) !important;
+  box-shadow: 0 0 36px rgba(244, 63, 94, 0.32);
+}
+
+@keyframes gameoverShake {
+  0% { opacity: 0; transform: translateX(-10px) scale(0.95); }
+  25% { opacity: 1; transform: translateX(8px); }
+  50% { transform: translateX(-6px); }
+  75% { transform: translateX(4px); }
+  100% { transform: translateX(0) scale(1); }
+}
