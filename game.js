@@ -533,17 +533,26 @@
   }
 
   function drawCryoVault() {
+    const cfg = LEVELS[levelIdx] || LEVELS[0];
+
+    // Atmospheric Lighting Wash per Level
+    const atmoGrad = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, W * 0.65);
+    atmoGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
+    atmoGrad.addColorStop(1, levelIdx === 3 ? "rgba(244, 63, 94, 0.14)" : levelIdx === 4 ? "rgba(168, 85, 247, 0.18)" : "rgba(56, 189, 248, 0.08)");
+    ctx.fillStyle = atmoGrad;
+    ctx.fillRect(0, 0, W, H);
+
     // 1. Icy Floor (bottom deck with perspective grid & sheen; unstable shimmer in Level 4)
     const floorFlicker = levelIdx === 3 ? 0.12 * Math.sin(vaultTime * 14) : 0;
     const floorGrad = ctx.createLinearGradient(0, H - 72, 0, H);
     floorGrad.addColorStop(0, `rgba(14, 116, 144, ${0.18 + floorFlicker})`);
-    floorGrad.addColorStop(1, "rgba(56, 189, 248, 0.32)");
+    floorGrad.addColorStop(1, levelIdx === 4 ? "rgba(168, 85, 247, 0.28)" : "rgba(56, 189, 248, 0.32)");
     ctx.fillStyle = floorGrad;
     ctx.fillRect(0, H - 72, W, 72);
 
     ctx.strokeStyle = "rgba(165, 243, 252, 0.18)";
     ctx.lineWidth = 1;
-    const scroll = (vaultTime * 40) % 60;
+    const scroll = (vaultTime * (40 + levelIdx * 12)) % 60;
     for (let x = -scroll; x < W + 60; x += 60) {
       ctx.beginPath();
       ctx.moveTo(x, H - 72);
@@ -567,11 +576,12 @@
       ctx.stroke();
     }
 
-    // 2. Supply Pipes (overhead cryo conduits)
+    // 2. Supply Pipelines (distinct layouts per level)
     ctx.fillStyle = "#0f172a";
     ctx.fillRect(0, 34, W, 12);
-    ctx.fillRect(0, 52, W, 8);
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+    if (levelIdx >= 1) ctx.fillRect(0, 52, W, 8);
+    if (levelIdx >= 3) ctx.fillRect(0, 26, W, 5);
+    ctx.strokeStyle = cfg.accent;
     ctx.beginPath();
     ctx.moveTo(0, 40);
     ctx.lineTo(W, 40);
