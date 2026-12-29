@@ -291,7 +291,7 @@
     boss = null;
 
     const cfg = LEVELS[levelIdx];
-    levelTimer = idx === 1 ? 90 : 0; // Level 2: 90-second countdown timer
+    levelTimer = idx === 1 ? 90 : idx === 3 ? 60 : 0; // L2: 90s, L4: 60s
     for (let i = 0; i < cfg.obstacles; i++) {
       obstacles.push({
         x: 260 + i * 145 + Math.random() * 30,
@@ -343,7 +343,7 @@
 
   function spawnEnemy() {
     const cfg = LEVELS[levelIdx];
-    levelTimer = idx === 1 ? 90 : 0; // Level 2: 90-second countdown timer
+    levelTimer = idx === 1 ? 90 : idx === 3 ? 60 : 0; // L2: 90s, L4: 60s
     const type = cfg.enemyTypes[Math.floor(Math.random() * cfg.enemyTypes.length)];
     const y = 45 + Math.random() * (H - 90);
     if (type === "drone") {
@@ -444,9 +444,10 @@
   }
 
   function drawCryoVault() {
-    // 1. Icy Floor (bottom deck with perspective grid & sheen)
+    // 1. Icy Floor (bottom deck with perspective grid & sheen; unstable shimmer in Level 4)
+    const floorFlicker = levelIdx === 3 ? 0.12 * Math.sin(vaultTime * 14) : 0;
     const floorGrad = ctx.createLinearGradient(0, H - 72, 0, H);
-    floorGrad.addColorStop(0, "rgba(14, 116, 144, 0.18)");
+    floorGrad.addColorStop(0, `rgba(14, 116, 144, ${0.18 + floorFlicker})`);
     floorGrad.addColorStop(1, "rgba(56, 189, 248, 0.32)");
     ctx.fillStyle = floorGrad;
     ctx.fillRect(0, H - 72, W, 72);
@@ -683,8 +684,8 @@
     // Moving Brittle Frost Fractures (stable frost conditions in Level 1)
     if (levelIdx > 0) {
       fractureSpawnTimer -= dt;
-      if (fractureSpawnTimer <= 0 && fractures.length < 3) {
-        fractureSpawnTimer = 4.5;
+      if (fractureSpawnTimer <= 0 && fractures.length < (levelIdx >= 3 ? 5 : 3)) {
+        fractureSpawnTimer = levelIdx >= 3 ? 2.8 : 4.5;
         fractures.push({
           x: W + 40,
           y: H - 46 + (Math.random() * 20 - 10),
@@ -709,7 +710,7 @@
     }
 
     // Master Beat & Timing-Based Relay Synchronization
-    const beatInterval = levelIdx >= 2 ? 1.0 : 1.2;
+    const beatInterval = levelIdx >= 3 ? 0.85 : levelIdx >= 2 ? 1.0 : 1.2;
     masterBeatTimer += dt;
     if (syncBannerTimer > 0) syncBannerTimer -= dt;
     if (masterBeatTimer >= beatInterval) {
@@ -788,7 +789,7 @@
 
     // Spawn Enemies
     const cfg = LEVELS[levelIdx];
-    levelTimer = idx === 1 ? 90 : 0; // Level 2: 90-second countdown timer
+    levelTimer = idx === 1 ? 90 : idx === 3 ? 60 : 0; // L2: 90s, L4: 60s
     const diffMult = difficulty === "HARD" ? 0.78 : 1;
     spawnTimer -= dt;
     if (spawnTimer <= 0) {
