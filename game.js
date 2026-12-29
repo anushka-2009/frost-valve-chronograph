@@ -13,6 +13,8 @@
   const hudBest = document.getElementById("hud-best");
   const btnMute = document.getElementById("btn-mute");
   const btnPause = document.getElementById("btn-pause");
+  const btnSplitLap = document.getElementById("btn-split-lap");
+  const btnResetChrono = document.getElementById("btn-reset-chrono");
 
   const overlayStart = document.getElementById("overlay-start");
   const overlayPause = document.getElementById("overlay-pause");
@@ -23,7 +25,9 @@
 
   const btnStart = document.getElementById("btn-start");
   const btnResume = document.getElementById("btn-resume");
+  const btnRestartLevel = document.getElementById("btn-restart-level");
   const btnRestartPause = document.getElementById("btn-restart-pause");
+  const btnNextLevel = document.getElementById("btn-next-level");
   const btnRetry = document.getElementById("btn-retry");
   const btnMenu = document.getElementById("btn-menu");
 
@@ -493,6 +497,7 @@
     endEyebrow.textContent = victory ? "ALL 5 SECTORS CLEARED" : "MISSION FAILED";
     endTitle.textContent = victory ? "VICTORY!" : "GAME OVER";
     endSummary.textContent = `Final Score: ${score}  •  Best: ${bestScore}`;
+    btnNextLevel.classList.toggle("hidden", !(victory && levelIdx + 1 < LEVELS.length));
     overlayEnd.classList.add("active");
   }
 
@@ -1469,6 +1474,27 @@
     difficulty = difficulty === "NORMAL" ? "HARD" : "NORMAL";
     btnSetDiff.textContent = difficulty;
     btnSetDiff.classList.toggle("active", difficulty === "HARD");
+  });
+
+  function resetChronograph() {
+    chronoOffset = 0;
+    lapSplitActive = false;
+    lapPathAngle = 0;
+    syncStreak = 0;
+    relayFlash = [0, 0, 0];
+    sfx.button();
+  }
+
+  btnSplitLap.addEventListener("click", () => {
+    if (state === "playing") splitLapHand();
+  });
+  btnResetChrono.addEventListener("click", resetChronograph);
+  btnRestartLevel.addEventListener("click", startGame);
+  btnNextLevel.addEventListener("click", () => {
+    if (levelIdx + 1 < LEVELS.length) {
+      selectedStartLevel = levelIdx + 2;
+      startGame();
+    }
   });
 
   btnPause.addEventListener("click", togglePause);

@@ -26,6 +26,8 @@
         <span id="hud-best" class="hud-value">00000</span>
       </div>
       <div class="hud-actions">
+        <button id="btn-split-lap" class="icon-btn" title="Split Lap Hand (L)" aria-label="Split Lap Hand">⏱</button>
+        <button id="btn-reset-chrono" class="icon-btn" title="Reset Chronograph (R)" aria-label="Reset Chronograph">↺</button>
         <button id="btn-mute" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
         <button id="btn-pause" class="icon-btn" title="Pause (P)" aria-label="Pause Game">⏸</button>
       </div>
@@ -124,6 +126,7 @@
           <p class="subtitle">Chrono-stasis engaged.</p>
           <div class="btn-row">
             <button id="btn-resume" class="primary-btn">RESUME</button>
+            <button id="btn-restart-level" class="secondary-btn">RESTART</button>
             <button id="btn-restart-pause" class="secondary-btn">MAIN MENU</button>
           </div>
         </div>
@@ -136,7 +139,8 @@
           <h2 id="end-title">GAME OVER</h2>
           <p id="end-summary" class="subtitle">Final Score: 0</p>
           <div class="btn-row">
-            <button id="btn-retry" class="primary-btn">PLAY AGAIN</button>
+            <button id="btn-next-level" class="primary-btn hidden">NEXT LEVEL</button>
+            <button id="btn-retry" class="primary-btn">RESTART</button>
             <button id="btn-menu" class="secondary-btn">MAIN MENU</button>
           </div>
         </div>
