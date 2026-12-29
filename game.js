@@ -217,6 +217,8 @@
   let supplyThroughput = 1.0; // 0.5x to 2.5x
   let chuteCounts = [0, 0];
   let chuteBias = 0.5; // 0.1 to 0.9 toward C1
+  let fractures = [];
+  let fractureSpawnTimer = 2.5;
 
   function initStars() {
     stars = Array.from({ length: 75 }, () => ({
@@ -456,6 +458,22 @@
       ctx.stroke();
     }
 
+    // 1.5 Moving Brittle Frost Fractures across icy floor
+    for (const f of fractures) {
+      ctx.strokeStyle = "#e0f2fe";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(f.x - f.len / 2, f.y);
+      ctx.lineTo(f.x - f.len / 6, f.y - 10);
+      ctx.lineTo(f.x + f.len / 6, f.y + 8);
+      ctx.lineTo(f.x + f.len / 2, f.y - 4);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.lineWidth = 6;
+      ctx.stroke();
+    }
+
     // 2. Supply Pipes (overhead cryo conduits)
     ctx.fillStyle = "#0f172a";
     ctx.fillRect(0, 34, W, 12);
@@ -645,6 +663,32 @@
     }
     for (let i = 0; i < 3; i++) {
       if (relayFlash[i] > 0) relayFlash[i] -= dt;
+    }
+
+    // Moving Brittle Frost Fractures (spread across vault floor & obstruct machinery)
+    fractureSpawnTimer -= dt;
+    if (fractureSpawnTimer <= 0 && fractures.length < 3) {
+      fractureSpawnTimer = 4.5;
+      fractures.push({
+        x: W + 40,
+        y: H - 46 + (Math.random() * 20 - 10),
+        len: 64 + Math.random() * 32,
+        vx: -55 - levelIdx * 8,
+      });
+    }
+    for (let i = fractures.length - 1; i >= 0; i--) {
+      const f = fractures[i];
+      f.x += f.vx * dt;
+      f.len = Math.min(120, f.len + 4 * dt);
+      if (Math.abs(player.x - f.x) < f.len / 2 && Math.abs(player.y - f.y) < 18) {
+        damagePlayer();
+      }
+      if (frostValveTimer > 0) {
+        spawnParticles(f.x, f.y, "#e0f2fe", 6);
+        fractures.splice(i, 1);
+        continue;
+      }
+      if (f.x < -80) fractures.splice(i, 1);
     }
 
     // Master Beat & Timing-Based Relay Synchronization
